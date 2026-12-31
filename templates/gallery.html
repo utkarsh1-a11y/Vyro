@@ -1,28 +1,19 @@
-{% extends "base.html" %} {% block title %}Gallery - AI Reel Generator{%
-endblock %} {% block extra_css %}
-<link
-  rel="stylesheet"
-  href="{{ url_for('static', filename='css/gallery.css') }}"
-/>
-{% endblock %} {% block content %}
-<div class="container gallery-container">
-  <h1 class="gallery-title">Reel Gallery</h1>
-  {% if reels %}
-  <div class="gallery-grid">
-    {% for reel in reels %}
-    <video
-      src="{{ url_for('static', filename='reels/' ~ reel) }}"
-      controls
-      preload="metadata"
-    ></video>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p class="text-center">
-    No reels yet. Reels take a few seconds to generate after you create them, so
-    <a href="/gallery">refresh</a> in a moment, or
-    <a href="/create">create one</a>.
-  </p>
-  {% endif %}
+{% extends "base.html" %} {% block title %}Gallery · Vyro{% endblock %} {% block
+body %}dim{% endblock %} {% block content %}
+<h1>Your case files</h1>
+{% if reels %}
+<div class="grid reels">
+  {% for reel in reels %}<video
+    src="{{ url_for('static', filename='reels/' ~ reel) }}"
+    controls
+    preload="metadata"
+  ></video
+  >{% endfor %}
 </div>
+{% else %}
+<p class="lead">
+  No reels yet. A new one takes a little while, so refresh in a moment.
+</p>
+{% endif %}
+<a class="btn" href="/create">Create another reel</a>
 {% endblock %}
