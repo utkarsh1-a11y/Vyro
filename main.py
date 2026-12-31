@@ -1,55 +1,68 @@
-from flask import Flask, render_template,request
-import uuid
-from werkzeug.utils import secure_filename
+from flask import Flask, render_template, request, redirect, url_for
 import os
+import uuid
 
 UPLOAD_FOLDER = 'user_uploads'
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
+REELS_FOLDER = 'static/reels'
+ALLOWED_EXTENSIONS = {'.png', '.jpg', '.jpeg'}
 
-# CHANGE 1: make sure the folders exist (static/reels was missing, which broke the gallery)
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-os.makedirs("static/reels", exist_ok=True)
+os.makedirs(REELS_FOLDER, exist_ok=True)
 
 app = Flask(__name__)
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50 MB per upload
+
 
 @app.route("/")
 def home():
     return render_template("index.html")
 
+
+def save_upload():
+    """Save the photos and text. Returns an error message, or None on success."""
+    text = request.form.get("text", "").strip()
+    photos = [(f, os.path.splitext(f.filename)[1].lower()) for f in request.files.getlist("files")]
+    photos = [(f, ext) for f, ext in photos if ext in ALLOWED_EXTENSIONS]
+    if not photos or not text:
+        return "Add at least one PNG or JPG photo and some text."
+    try:
+        # only a real UUID may become a folder name
+        rec_id = str(uuid.UUID(request.form.get("myid", "")))
+        folder = os.path.join(UPLOAD_FOLDER, rec_id)
+        os.mkdir(folder)
+    except (ValueError, FileExistsError):
+        return "This form expired. Please try again."
+
+    lines = []
+    for number, (photo, ext) in enumerate(photos, 1):
+        name = f"{number}{ext}"
+        photo.save(os.path.join(folder, name))
+        lines.append(f"file '{name}'\nduration 1\n")
+    with open(os.path.join(folder, "input.txt"), "w") as f:
+        f.write("".join(lines))
+    with open(os.path.join(folder, "description.txt"), "w", encoding="utf-8") as f:
+        f.write(text)
+    # written last, so the worker never picks up a half-saved folder
+    open(os.path.join(folder, "ready.txt"), "w").close()
+
+
 @app.route("/create", methods=["GET", "POST"])
 def create():
-    myid = uuid.uuid1()
+    error = None
     if request.method == "POST":
-        print(request.files.keys())
-        rec_id = request.form.get("myid")
-        desc = request.form.get("text")
-        input_files = []
-        for key, value in request.files.items():
-            print(key, value)
-            # Upload the file
-            file = request.files[key]
-            if file:
-                filename = secure_filename(file.filename)
-                if(not(os.path.exists(os.path.join(app.config['UPLOAD_FOLDER'], rec_id)))):
-                    os.mkdir(os.path.join(app.config['UPLOAD_FOLDER'], rec_id))
-                file.save(os.path.join(app.config['UPLOAD_FOLDER'], rec_id,  filename))
-                input_files.append(filename)  # CHANGE 2: was file.filename, but the saved name is the cleaned one
-                print(file.filename)
-            # Capture the description and save it to a file
-            # CHANGE 3: file name is now description.txt, because generate_process.py reads that name
-            with open(os.path.join(app.config['UPLOAD_FOLDER'], rec_id, "description.txt"), "w") as f:
-                f.write(desc)
-        for fl in input_files:
-            with open(os.path.join(app.config['UPLOAD_FOLDER'], rec_id,  "input.txt"), "a") as f:
-                f.write(f"file '{fl}'\nduration 1\n")
-        # CHANGE 4: tell the worker the upload is complete, so it doesn't pick up a half-saved folder
-        open(os.path.join(app.config['UPLOAD_FOLDER'], rec_id, "ready.txt"), "w").close()
+        error = save_upload()
+        if not error:
+            return redirect(url_for("create", submitted=1))
+    return render_template("create.html", myid=uuid.uuid4(), error=error,
+                           text=request.form.get("text"), submitted=request.args.get("submitted"))
 
-    return render_template("create.html", myid=myid)
+
 @app.route("/gallery")
 def gallery():
-    reels = os.listdir("static/reels")
-    return render_template("gallery.html",reels=reels)
+    reels = [r for r in os.listdir(REELS_FOLDER) if r.endswith(".mp4")]
+    reels.sort(key=lambda r: os.path.getmtime(os.path.join(REELS_FOLDER, r)), reverse=True)
+    return render_template("gallery.html", reels=reels)
 
-app.run(debug=True)
+
+if __name__ == "__main__":
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1")

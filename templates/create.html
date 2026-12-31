@@ -1,96 +1,81 @@
-{% extends "base.html" %} {% block title %}Create Reel - AI Reel Generator{%
-endblock %} {% block extra_css %}
-<link
-  rel="stylesheet"
-  href="{{ url_for('static', filename='css/create.css') }}"
-/>
-{% endblock %} {% block content %}
-<section class="upload-section">
-  <div class="container">
-    <div class="upload-container">
-      <h1 class="upload-title">Create Your Reel</h1>
-      <p class="upload-instructions">
-        Upload your images (png, jpg) to create an amazing reel. You can upload
-        multiple files.
-      </p>
-
-      {% if submitted %}
-      <div class="alert alert-success">
-        Your reel is being generated. It will appear in the
-        <a href="/gallery">Gallery</a> in a few seconds.
-      </div>
-      {% endif %} {% if error %}
-      <div class="alert alert-danger">{{ error }}</div>
-      {% endif %}
-
-      <form
-        action="/create"
-        enctype="multipart/form-data"
-        method="post"
-        class="dropzone"
-        id="myDropzone"
-      >
-        <input type="hidden" name="myid" value="{{ myid }}" />
-        <div class="fallback">
-          <div id="fileInputs">
-            <div class="file-input-group">
-              <input
-                name="file1"
-                type="file"
-                class="file-input"
-                accept=".png,.jpg,.jpeg"
-              />
-              <button
-                type="button"
-                class="remove-file-btn"
-                onclick="removeFileInput(this)"
-                disabled
-              >
-                ×
-              </button>
-            </div>
-          </div>
-          <button type="button" class="add-file-btn" onclick="addFileInput()">
-            + Add File
-          </button>
+{% extends "base.html" %} {% block title %}Create · Vyro{% endblock %} {% block
+body %}dim{% endblock %} {% block content %}
+<div class="create">
+  <div>
+    <h1>Every picture keeps a secret</h1>
+    {% if submitted %}
+    <p class="note">
+      Your reel is being made. Check the
+      <a class="alt" href="/gallery">gallery</a> shortly.
+    </p>
+    {% endif %} {% if error %}
+    <p class="note" role="alert">{{ error }}</p>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="myid" value="{{ myid }}" />
+      <section class="card">
+        <h2>The evidence</h2>
+        <p>Add the photos for your reel. Click a photo to remove it.</p>
+        <div class="tiles" id="tiles">
+          <label class="tile add"
+            >+ Add<input
+              class="sr"
+              id="files"
+              name="files"
+              type="file"
+              accept=".png,.jpg,.jpeg"
+              multiple
+          /></label>
         </div>
-
-        <div class="text-input-container">
-          <textarea
-            class="text-input"
-            id="textInput"
-            name="text"
-            placeholder="Enter your text to be added as voice here..."
-            rows="4"
-          ></textarea>
-        </div>
-
-        <button type="submit" class="submit-btn" id="submitBtn">
-          Create Reel
-        </button>
-      </form>
-    </div>
+      </section>
+      <section class="card">
+        <h2>The testimony</h2>
+        <p>Write what the voice should say.</p>
+        <textarea
+          name="text"
+          required
+          aria-label="Voiceover text"
+          placeholder="Type what the voice should say…"
+        >
+{{ text or '' }}</textarea
+        >
+      </section>
+      <button class="btn">Reveal your reel</button>
+    </form>
   </div>
-</section>
-{% endblock %} {% block extra_js %}
+  <div class="art">{% include "_manor.svg" %}</div>
+</div>
 <script>
-  let fileCounter = 2; // Start from 2 since we already have file1
-
-  function addFileInput() {
-    const fileInputs = document.getElementById("fileInputs");
-    const newFileInput = document.createElement("div");
-    newFileInput.className = "file-input-group";
-    newFileInput.innerHTML = `
-            <input name="file${fileCounter}" type="file" class="file-input" accept=".png,.jpg,.jpeg" />
-            <button type="button" class="remove-file-btn" onclick="removeFileInput(this)">×</button>
-        `;
-    fileInputs.appendChild(newFileInput);
-    fileCounter++;
+  const input = document.getElementById("files"),
+    tiles = document.getElementById("tiles");
+  let picked = [];
+  function render() {
+    const data = new DataTransfer();
+    picked.forEach((p) => data.items.add(p.file));
+    input.files = data.files;
+    tiles.querySelectorAll("button").forEach((b) => b.remove());
+    picked.forEach((p, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile";
+      b.style.backgroundImage = `url(${p.url})`;
+      b.setAttribute("aria-label", "Remove " + p.file.name);
+      b.onclick = () => {
+        URL.revokeObjectURL(p.url);
+        picked.splice(i, 1);
+        render();
+      };
+      tiles.insertBefore(b, tiles.lastElementChild);
+    });
   }
-
-  function removeFileInput(button) {
-    const fileInputGroup = button.parentElement;
-    fileInputGroup.remove();
-  }
+  input.onchange = () => {
+    picked.push(
+      ...[...input.files].map((file) => ({
+        file,
+        url: URL.createObjectURL(file),
+      })),
+    );
+    render();
+  };
 </script>
 {% endblock %}
