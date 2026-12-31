@@ -4,17 +4,26 @@ from text_to_audio import text_to_speech_file
 import time
 import subprocess
 
-os.makedirs("static/reels", exist_ok=True)  # CHANGE 1: output folder must exist
+os.makedirs("static/reels", exist_ok=True)
+os.makedirs("user_uploads", exist_ok=True)
+open("done.txt", "a").close()  # missing on a fresh clone
 
 def text_to_audio(folder): # Convertes the text in the description.txt file to audio 
-    with open(os.path.join("user_uploads", folder, "description.txt"), "r") as f:
+    with open(os.path.join("user_uploads", folder, "description.txt"), "r", encoding="utf-8") as f:
         text = f.read()
         print(text,folder)
     text_to_speech_file(text, folder)
 
 def create_reel(folder): # Generates the reel from the images and audio
-    command = f'''ffmpeg -f concat -safe 0 -i user_uploads/{folder}/input.txt -i user_uploads/{folder}/audio.mp3 -vf \"scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black\" -c:v libx264 -c:a aac -shortest -r 30 -pix_fmt yuv420p static/reels/{folder}.mp4'''
-    subprocess.run(command, shell=True, check=True)
+    command = [
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0",
+        "-i", f"user_uploads/{folder}/input.txt",
+        "-i", f"user_uploads/{folder}/audio.mp3",
+        "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black",
+        "-c:v", "libx264", "-c:a", "aac", "-shortest", "-r", "30", "-pix_fmt", "yuv420p",
+        f"static/reels/{folder}.mp4",
+    ]
+    subprocess.run(command, check=True)
 
 
 
