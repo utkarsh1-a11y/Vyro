@@ -338,3 +338,37 @@ nav a:focus-visible {
   background: #d9b978;
   color: #0b1a16;
 }
+.home nav {
+  display: none;
+}
+.home .btn,
+.home .alt {
+  display: inline-flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 38px;
+  margin: 0 16px 12px 0;
+  border: 2px solid #d9b978;
+  border-radius: 6px;
+  font:
+    600 24px "Cormorant Garamond",
+    serif;
+  vertical-align: top;
+  transition: 0.2s;
+}
+.home .btn {
+  background: #d9b978;
+  color: #0b1a16;
+  box-shadow: 0 0 28px #d9b97866;
+}
+.home .alt {
+  background: #04150fd9;
+  color: #ecd4a0;
+}
+.home .btn:hover,
+.home .alt:hover {
+  transform: translateY(-3px);
+  background: #ecd4a0;
+  color: #0b1a16;
+  box-shadow: 0 0 30px #d9b97899;
+}
