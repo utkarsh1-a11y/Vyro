@@ -3,12 +3,65 @@ body %}dim{% endblock %} {% block content %}
 <h1>Your case files</h1>
 {% if reels %}
 <div class="grid reels">
-  {% for reel in reels %}<video
-    src="{{ url_for('static', filename='reels/' ~ reel) }}"
-    controls
-    preload="metadata"
-  ></video
-  >{% endfor %}
+  {% for reel in reels %}
+  <div>
+    <video
+      src="{{ url_for('static', filename='reels/' ~ reel) }}"
+      controls
+      preload="metadata"
+    ></video>
+    <div class="actions">
+      <a
+        class="icon"
+        href="{{ url_for('static', filename='reels/' ~ reel) }}"
+        download
+        title="Download reel"
+        aria-label="Download reel"
+        ><svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" /></svg
+      ></a>
+      <form
+        method="post"
+        action="{{ url_for('delete', name=reel) }}"
+        onsubmit="
+          return confirm(
+            'Delete this reel and its photos? This cannot be undone.',
+          );
+        "
+      >
+        <button
+          class="icon danger"
+          title="Delete reel"
+          aria-label="Delete reel"
+        >
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
 </div>
 {% else %}
 <p class="lead">

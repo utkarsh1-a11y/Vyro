@@ -1,5 +1,6 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, abort
 import os
+import shutil
 import uuid
 
 UPLOAD_FOLDER = 'user_uploads'
@@ -62,6 +63,21 @@ def gallery():
     reels = [r for r in os.listdir(REELS_FOLDER) if r.endswith(".mp4")]
     reels.sort(key=lambda r: os.path.getmtime(os.path.join(REELS_FOLDER, r)), reverse=True)
     return render_template("gallery.html", reels=reels)
+
+
+@app.route("/delete/<name>", methods=["POST"])
+def delete(name):
+    # refuse requests sent from other websites
+    if request.headers.get("Sec-Fetch-Site") == "cross-site":
+        abort(403)
+    # only a file that is really in the reels folder can be removed
+    if not name.endswith(".mp4") or name not in os.listdir(REELS_FOLDER):
+        abort(404)
+    os.remove(os.path.join(REELS_FOLDER, name))
+    folder = name[:-4]
+    if folder not in ("", ".", ".."):
+        shutil.rmtree(os.path.join(UPLOAD_FOLDER, folder), ignore_errors=True)
+    return redirect(url_for("gallery"))
 
 
 if __name__ == "__main__":

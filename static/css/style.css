@@ -293,3 +293,34 @@ main > * {
     transition: none !important;
   }
 }
+.reels video {
+  display: block;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #d9b97888;
+  border-radius: 50%;
+  background: #06201ae6;
+  color: #ecd4a0;
+  transition: 0.2s;
+}
+.icon:hover {
+  background: #d9b978;
+  color: #0b1a16;
+  transform: translateY(-2px);
+}
+.icon.danger:hover {
+  background: #c8584a;
+  border-color: #c8584a;
+  color: #fff;
+}
