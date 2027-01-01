@@ -137,10 +137,11 @@ nav a:hover {
   font-size: 14px;
 }
 .create {
-  display: grid;
-  grid-template-columns: 1fr 290px;
-  gap: 40px;
-  align-items: start;
+  max-width: 720px;
+  margin: auto;
+}
+.create h1 {
+  text-align: center;
 }
 .create form {
   display: flex;
@@ -197,20 +198,6 @@ textarea {
   border-left: 3px solid #d9b978;
   background: #06201a;
 }
-.art svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 145px 145px 6px 6px;
-  box-shadow: 0 0 0 1px #5fa883;
-}
-.win {
-  fill: #d99a3d;
-}
-.art:hover .win,
-body:has(.create .btn:hover) .win {
-  fill: #ffe9a8;
-}
 .reels {
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   margin-bottom: 28px;
@@ -221,14 +208,6 @@ body:has(.create .btn:hover) .win {
   background: #04130f;
   border: 1px solid #d9b97855;
   border-radius: 6px;
-}
-@media (max-width: 760px) {
-  .create {
-    grid-template-columns: 1fr;
-  }
-  .art {
-    display: none;
-  }
 }
 .scene,
 .aurora,
@@ -323,4 +302,17 @@ main > * {
   background: #c8584a;
   border-color: #c8584a;
   color: #fff;
+}
+.create h1 {
+  font-size: clamp(32px, 3vw, 44px);
+  margin-bottom: 12px;
+}
+.create form {
+  gap: 12px;
+}
+.create .card {
+  padding: 14px 18px;
+}
+.create textarea {
+  min-height: 80px;
 }
