@@ -16,11 +16,13 @@ def text_to_audio(folder): # Convertes the text in the description.txt file to a
 
 def create_reel(folder): # Generates the reel from the images and audio
     command = [
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0",
+        "ffmpeg", "-y", "-loglevel", "error", "-filter_threads", "1",
+        "-f", "concat", "-safe", "0",
         "-i", f"user_uploads/{folder}/input.txt",
         "-i", f"user_uploads/{folder}/audio.mp3",
-        "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black",
-        "-c:v", "libx264", "-c:a", "aac", "-shortest", "-r", "30", "-pix_fmt", "yuv420p",
+        "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:black",
+        "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1",
+        "-c:a", "aac", "-shortest", "-r", "30", "-pix_fmt", "yuv420p",
         f"static/reels/{folder}.mp4",
     ]
     subprocess.run(command, check=True)
