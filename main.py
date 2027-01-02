@@ -1,7 +1,11 @@
-from flask import Flask, render_template, request, redirect, url_for, abort
+from flask import Flask, render_template, request, redirect, url_for, abort, Response
+from dotenv import load_dotenv
+import hmac
 import os
 import shutil
 import uuid
+
+load_dotenv()
 
 UPLOAD_FOLDER = 'user_uploads'
 REELS_FOLDER = 'static/reels'
@@ -12,6 +16,15 @@ os.makedirs(REELS_FOLDER, exist_ok=True)
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50 MB per upload
+
+
+@app.before_request
+def require_password():
+    # only asks for a password when APP_PASSWORD is set
+    password = os.getenv("APP_PASSWORD")
+    auth = request.authorization
+    if password and not (auth and hmac.compare_digest((auth.password or "").encode(), password.encode())):
+        return Response("Login required", 401, {"WWW-Authenticate": 'Basic realm="Vyro"'})
 
 
 @app.route("/")
